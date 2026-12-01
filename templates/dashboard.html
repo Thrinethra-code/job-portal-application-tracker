@@ -4,19 +4,24 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>My Dashboard | CareerConnect</title>
+
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
+
 <body>
 
 <header>
     <nav class="navbar">
+
         <a href="/" class="logo">CareerConnect.</a>
 
         <div class="nav-links">
             <a href="/">Home</a>
             <a href="{{ url_for('jobs') }}">Browse Jobs</a>
             <a href="{{ url_for('dashboard') }}">Dashboard</a>
+
             {% if current_user.is_admin %}
                 <a href="{{ url_for('admin_dashboard') }}">Admin</a>
             {% endif %}
@@ -26,29 +31,45 @@
             <span>Hi, {{ current_user.name }}</span>
             <a href="{{ url_for('logout') }}" class="login-btn">Logout</a>
         </div>
+
     </nav>
 </header>
 
+
 <main class="dashboard-page">
 
+    <!-- Dashboard Hero -->
     <section class="dashboard-hero">
+
         <div>
             <span class="hero-badge">YOUR CAREER OVERVIEW</span>
-            <h1>Welcome back, <span>{{ current_user.name }}!</span></h1>
-            <p>Track your applications, monitor your progress and stay one step closer to your next opportunity.</p>
+
+            <h1>
+                Welcome back, <span>{{ current_user.name }}!</span>
+            </h1>
+
+            <p>
+                Track your applications, monitor your progress
+                and stay one step closer to your next opportunity.
+            </p>
         </div>
 
         <a href="{{ url_for('jobs') }}" class="browse-jobs-btn">
             Explore Jobs →
         </a>
+
     </section>
 
+
+    <!-- Flash Messages -->
     {% with messages = get_flashed_messages() %}
         {% for message in messages %}
             <p class="flash-message">{{ message }}</p>
         {% endfor %}
     {% endwith %}
 
+
+    <!-- Dashboard Statistics -->
     <section class="dashboard-stats">
 
         <div class="stat-card total-stat">
@@ -74,42 +95,161 @@
 
     </section>
 
+
+    <!-- Applications Section -->
     <section class="application-section">
 
         <div class="application-header">
+
             <div>
                 <h2>My Applications</h2>
-                <p>Keep track of your job application journey.</p>
+                <p>Follow the progress of each job application.</p>
             </div>
 
             <span class="application-total">
                 {{ total_applications }} Applications
             </span>
+
         </div>
+
 
         {% if applications %}
 
+
+        <!-- Search Applications -->
+        <div class="application-search">
+
+            <div class="application-search-input">
+
+                <span class="search-icon" aria-hidden="true">⌕</span>
+
+                <input
+                    type="search"
+                    id="applicationSearch"
+                    placeholder="Search by job title or company..."
+                    aria-label="Search applications by job title or company"
+                    autocomplete="off"
+                >
+
+                <button
+                    type="button"
+                    id="clearSearch"
+                    class="clear-search-btn"
+                    aria-label="Clear search"
+                    hidden
+                >
+                    ✕
+                </button>
+
+            </div>
+
+        </div>
+
+
+        <!-- Status Filters -->
+        <div class="application-filters" aria-label="Filter applications">
+
+            <button
+                type="button"
+                class="filter-btn active"
+                data-filter="all"
+                aria-pressed="true"
+            >
+                All
+                <span class="filter-count" id="count-all">0</span>
+            </button>
+
+            <button
+                type="button"
+                class="filter-btn"
+                data-filter="applied"
+                aria-pressed="false"
+            >
+                Applied
+                <span class="filter-count" id="count-applied">0</span>
+            </button>
+
+            <button
+                type="button"
+                class="filter-btn"
+                data-filter="shortlisted"
+                aria-pressed="false"
+            >
+                Shortlisted
+                <span class="filter-count" id="count-shortlisted">0</span>
+            </button>
+
+            <button
+                type="button"
+                class="filter-btn"
+                data-filter="rejected"
+                aria-pressed="false"
+            >
+                Rejected
+                <span class="filter-count" id="count-rejected">0</span>
+            </button>
+
+        </div>
+
+
+        <!-- Results Information -->
+        <div class="application-results-info">
+
+            <span id="resultsCount" aria-live="polite">
+                Showing {{ total_applications }} applications
+            </span>
+
+            <button
+                type="button"
+                id="resetFilters"
+                class="reset-filters-btn"
+            >
+                Reset filters
+            </button>
+
+        </div>
+
+
+        <!-- Applications Table -->
         <div class="application-table-wrapper">
+
             <table class="application-table">
+
                 <thead>
                     <tr>
                         <th>Job Position</th>
                         <th>Company</th>
-                        <th>Status</th>
+                        <th>Current Status</th>
+                        <th>Application Progress</th>
                         <th>Applied Date</th>
                     </tr>
                 </thead>
 
-                <tbody>
+
+                <tbody id="applications-table-body">
+
                     {% for application in applications %}
-                    <tr>
-                        <td>
+
+                    <tr
+                        class="application-row"
+                        data-status="{{ application.status|lower }}"
+                    >
+
+                        <!-- Job Position -->
+                        <td class="application-job-title">
                             <strong>{{ application.job.title }}</strong>
                         </td>
 
-                        <td>{{ application.job.company }}</td>
 
+                        <!-- Company -->
+                        <td class="application-company">
+                            {{ application.job.company }}
+                        </td>
+
+
+                        <!-- Current Status -->
                         <td>
+
                             <span class="status-badge
                                 {% if application.status == 'Shortlisted' %}
                                     status-shortlisted
@@ -117,28 +257,174 @@
                                     status-rejected
                                 {% else %}
                                     status-applied
-                                {% endif %}">
+                                {% endif %}"
+                            >
                                 {{ application.status }}
                             </span>
+
                         </td>
 
-                        <td>{{ application.applied_at.strftime('%d %b %Y') }}</td>
+
+                        <!-- Application Progress Tracker -->
+                        <td>
+
+                            <div class="application-tracker">
+
+                                <!-- Applied -->
+                                <div class="tracker-step completed">
+
+                                    <span class="tracker-dot">✓</span>
+
+                                    <small>Applied</small>
+
+                                </div>
+
+
+                                <div class="tracker-line
+                                    {% if application.status in ['Shortlisted', 'Rejected'] %}
+                                        tracker-completed
+                                    {% endif %}">
+                                </div>
+
+
+                                <!-- Reviewed -->
+                                <div class="tracker-step
+                                    {% if application.status in ['Shortlisted', 'Rejected'] %}
+                                        completed
+                                    {% else %}
+                                        pending
+                                    {% endif %}"
+                                >
+
+                                    <span class="tracker-dot">
+
+                                        {% if application.status in ['Shortlisted', 'Rejected'] %}
+                                            ✓
+                                        {% else %}
+                                            2
+                                        {% endif %}
+
+                                    </span>
+
+                                    <small>Reviewed</small>
+
+                                </div>
+
+
+                                <div class="tracker-line
+                                    {% if application.status in ['Shortlisted', 'Rejected'] %}
+                                        tracker-completed
+                                    {% endif %}">
+                                </div>
+
+
+                                <!-- Final Decision -->
+                                <div class="tracker-step
+                                    {% if application.status == 'Shortlisted' %}
+                                        tracker-success
+                                    {% elif application.status == 'Rejected' %}
+                                        tracker-rejected
+                                    {% else %}
+                                        pending
+                                    {% endif %}"
+                                >
+
+                                    <span class="tracker-dot">
+
+                                        {% if application.status == 'Shortlisted' %}
+                                            ✓
+                                        {% elif application.status == 'Rejected' %}
+                                            ✕
+                                        {% else %}
+                                            3
+                                        {% endif %}
+
+                                    </span>
+
+
+                                    <small>
+
+                                        {% if application.status == 'Shortlisted' %}
+                                            Shortlisted
+                                        {% elif application.status == 'Rejected' %}
+                                            Rejected
+                                        {% else %}
+                                            Decision
+                                        {% endif %}
+
+                                    </small>
+
+                                </div>
+
+                            </div>
+
+                        </td>
+
+
+                        <!-- Applied Date -->
+                        <td>
+                            {{ application.applied_at.strftime('%d %b %Y') }}
+                        </td>
+
                     </tr>
+
                     {% endfor %}
+
                 </tbody>
+
             </table>
+
+
+            <!-- Empty Search Results -->
+            <div
+                id="filter-empty-state"
+                class="filter-empty-state"
+                hidden
+            >
+
+                <div class="empty-icon">🔍</div>
+
+                <h3>No Applications Found</h3>
+
+                <p>
+                    We couldn't find any applications matching your search.
+                    Try another keyword or change your filters.
+                </p>
+
+                <button
+                    type="button"
+                    id="emptyReset"
+                    class="browse-jobs-btn"
+                >
+                    Clear Search & Filters
+                </button>
+
+            </div>
+
         </div>
+
 
         {% else %}
 
+
+        <!-- No Applications -->
         <div class="dashboard-empty">
+
             <div class="empty-icon">📋</div>
+
             <h3>No Applications Yet</h3>
-            <p>Your career journey starts here. Explore available jobs and submit your first application.</p>
+
+            <p>
+                Your career journey starts here.
+                Explore available jobs and submit your first application.
+            </p>
+
             <a href="{{ url_for('jobs') }}" class="browse-jobs-btn">
                 Browse Jobs →
             </a>
+
         </div>
+
 
         {% endif %}
 
@@ -146,9 +432,240 @@
 
 </main>
 
+
 <footer>
     <p>© 2026 CareerConnect. Built for your next career move.</p>
 </footer>
+
+
+<!-- Search and Filter Logic -->
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const searchInput = document.getElementById("applicationSearch");
+
+    const clearSearchButton = document.getElementById("clearSearch");
+
+    const resetButton = document.getElementById("resetFilters");
+
+    const emptyResetButton = document.getElementById("emptyReset");
+
+    const filterButtons = document.querySelectorAll(".filter-btn");
+
+    const applicationRows = document.querySelectorAll(".application-row");
+
+    const emptyState = document.getElementById("filter-empty-state");
+
+    const resultsCount = document.getElementById("resultsCount");
+
+
+    let selectedFilter = "all";
+
+
+    // Calculate application counts
+    const counts = {
+        all: 0,
+        applied: 0,
+        shortlisted: 0,
+        rejected: 0
+    };
+
+
+    applicationRows.forEach(function (row) {
+
+        const status = row.dataset.status;
+
+        counts.all++;
+
+        if (Object.prototype.hasOwnProperty.call(counts, status)) {
+            counts[status]++;
+        }
+
+    });
+
+
+    // Display filter counts
+    Object.keys(counts).forEach(function (status) {
+
+        const countElement = document.getElementById("count-" + status);
+
+        if (countElement) {
+            countElement.textContent = counts[status];
+        }
+
+    });
+
+
+    // Main search and filter function
+    function updateApplications() {
+
+        const searchTerm = searchInput
+            ? searchInput.value.trim().toLowerCase()
+            : "";
+
+        let visibleCount = 0;
+
+
+        applicationRows.forEach(function (row) {
+
+            const rowStatus = row.dataset.status;
+
+            const jobTitle = row.querySelector(".application-job-title")
+                .textContent.toLowerCase();
+
+            const company = row.querySelector(".application-company")
+                .textContent.toLowerCase();
+
+
+            const matchesStatus =
+                selectedFilter === "all" ||
+                rowStatus === selectedFilter;
+
+
+            const matchesSearch =
+                jobTitle.includes(searchTerm) ||
+                company.includes(searchTerm);
+
+
+            const shouldShow = matchesStatus && matchesSearch;
+
+            row.hidden = !shouldShow;
+
+
+            if (shouldShow) {
+                visibleCount++;
+            }
+
+        });
+
+
+        // Update empty state
+        if (emptyState) {
+            emptyState.hidden = visibleCount !== 0;
+        }
+
+
+        // Update results count
+        if (resultsCount) {
+
+            resultsCount.textContent =
+                "Showing " + visibleCount +
+                (visibleCount === 1 ? " application" : " applications");
+
+        }
+
+
+        // Show or hide clear search button
+        if (clearSearchButton) {
+
+            clearSearchButton.hidden = searchTerm.length === 0;
+
+        }
+
+    }
+
+
+    // Search input
+    if (searchInput) {
+
+        searchInput.addEventListener("input", updateApplications);
+
+    }
+
+
+    // Clear search
+    if (clearSearchButton) {
+
+        clearSearchButton.addEventListener("click", function () {
+
+            searchInput.value = "";
+
+            updateApplications();
+
+            searchInput.focus();
+
+        });
+
+    }
+
+
+    // Status filter buttons
+    filterButtons.forEach(function (button) {
+
+        button.addEventListener("click", function () {
+
+            selectedFilter = button.dataset.filter;
+
+
+            filterButtons.forEach(function (btn) {
+
+                btn.classList.remove("active");
+
+                btn.setAttribute("aria-pressed", "false");
+
+            });
+
+
+            button.classList.add("active");
+
+            button.setAttribute("aria-pressed", "true");
+
+
+            updateApplications();
+
+        });
+
+    });
+
+
+    // Reset everything
+    function resetFilters() {
+
+        selectedFilter = "all";
+
+
+        if (searchInput) {
+            searchInput.value = "";
+        }
+
+
+        filterButtons.forEach(function (button) {
+
+            const isAll = button.dataset.filter === "all";
+
+            button.classList.toggle("active", isAll);
+
+            button.setAttribute("aria-pressed", String(isAll));
+
+        });
+
+
+        updateApplications();
+
+    }
+
+
+    if (resetButton) {
+
+        resetButton.addEventListener("click", resetFilters);
+
+    }
+
+
+    if (emptyResetButton) {
+
+        emptyResetButton.addEventListener("click", resetFilters);
+
+    }
+
+
+    // Initial display
+    updateApplications();
+
+});
+
+</script>
 
 </body>
 </html>

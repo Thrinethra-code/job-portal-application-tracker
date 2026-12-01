@@ -1,0 +1,101 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Job | CareerConnect</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<header>
+    <nav class="navbar">
+        <a href="/" class="logo">CareerConnect.</a>
+
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="{{ url_for('jobs') }}">Browse Jobs</a>
+            <a href="{{ url_for('admin_dashboard') }}">Admin Dashboard</a>
+        </div>
+
+        <div class="nav-buttons">
+            <span>Admin: {{ current_user.name }}</span>
+            <a href="{{ url_for('logout') }}" class="login-btn">Logout</a>
+        </div>
+    </nav>
+</header>
+
+<main class="edit-job-page">
+
+    <section class="edit-job-card">
+
+        <span class="hero-badge">CAREERCONNECT MANAGEMENT</span>
+
+        <h1>Edit <span>Job</span></h1>
+
+        <p class="edit-job-subtitle">
+            Update the job information below.
+        </p>
+
+        {% with messages = get_flashed_messages() %}
+            {% for message in messages %}
+                <p class="flash-message">{{ message }}</p>
+            {% endfor %}
+        {% endwith %}
+
+        <form method="POST" class="edit-job-form">
+
+            <div class="edit-job-field">
+                <label for="title">Job Title *</label>
+                <input type="text" id="title" name="title"
+                       value="{{ job.title }}" required>
+            </div>
+
+            <div class="edit-job-field">
+                <label for="company">Company *</label>
+                <input type="text" id="company" name="company"
+                       value="{{ job.company }}" required>
+            </div>
+
+            <div class="edit-job-field">
+                <label for="location">Location *</label>
+                <input type="text" id="location" name="location"
+                       value="{{ job.location }}" required>
+            </div>
+
+            <div class="edit-job-field">
+                <label for="salary">Salary</label>
+                <input type="text" id="salary" name="salary"
+                       value="{{ job.salary or '' }}">
+            </div>
+
+            <div class="edit-job-field">
+                <label for="description">Job Description *</label>
+                <textarea id="description" name="description"
+                          rows="8" required>{{ job.description }}</textarea>
+            </div>
+
+            <div class="edit-job-actions">
+                <button type="submit" class="edit-job-save-btn">
+                    Save Changes
+                </button>
+
+                <a href="{{ url_for('admin_dashboard') }}"
+                   class="edit-job-cancel-btn">
+                    Cancel
+                </a>
+            </div>
+
+        </form>
+
+    </section>
+
+</main>
+
+<footer>
+    <p>© 2026 CareerConnect. Admin Management Portal.</p>
+</footer>
+
+</body>
+</html>

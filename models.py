@@ -1,7 +1,7 @@
 
 from flask_sqlalchemy import SQLAlchemy
 from flask_login import UserMixin
-from datetime import datetime
+from datetime import datetime,timezone
 
 db = SQLAlchemy()
 
@@ -24,6 +24,13 @@ class Job(db.Model):
     description = db.Column(db.Text, nullable=False)
     salary = db.Column(db.String(100))
 
+    # Job posting date
+    created_at = db.Column(
+        db.DateTime,
+       default=lambda: datetime.now(timezone.utc),
+        nullable=True
+    )
+
     applications = db.relationship("Application", backref="job")
 
 
@@ -33,7 +40,10 @@ class Application(db.Model):
     job_id = db.Column(db.Integer, db.ForeignKey("job.id"), nullable=False)
 
     status = db.Column(db.String(50), default="Applied")
-    applied_at = db.Column(db.DateTime, default=datetime.utcnow)
+    applied_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
+
+    # Resume uploaded by the candidate
+    resume_filename = db.Column(db.String(255), nullable=True)
 
     __table_args__ = (
         db.UniqueConstraint("user_id", "job_id"),

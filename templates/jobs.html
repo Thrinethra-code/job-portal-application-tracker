@@ -20,22 +20,40 @@
         <div class="nav-links">
             <a href="/">Home</a>
             <a href="{{ url_for('jobs') }}">Browse Jobs</a>
-            <a href="{{ url_for('dashboard') }}">Dashboard</a>
 
-            {% if current_user.is_admin %}
-                <a href="{{ url_for('admin_dashboard') }}">Admin</a>
+            {% if current_user.is_authenticated %}
+                <a href="{{ url_for('dashboard') }}">Dashboard</a>
+
+                {% if current_user.is_admin %}
+                    <a href="{{ url_for('admin_dashboard') }}">Admin</a>
+                {% endif %}
             {% endif %}
         </div>
 
         <div class="nav-buttons">
-            <span>Hi, {{ current_user.name }}</span>
-            <a href="{{ url_for('logout') }}" class="login-btn">Logout</a>
+            {% if current_user.is_authenticated %}
+                <span>Hi, {{ current_user.name }}</span>
+
+                <a href="{{ url_for('logout') }}" class="login-btn">
+                    Logout
+                </a>
+            {% else %}
+                <a href="{{ url_for('login') }}" class="login-btn">
+                    Login
+                </a>
+
+                <a href="{{ url_for('register') }}" class="register-btn">
+                    Get Started
+                </a>
+            {% endif %}
         </div>
     </nav>
 </header>
 
 
 <main class="jobs-page">
+
+    <!-- JOBS HERO -->
 
     <section class="jobs-hero">
         <span class="hero-badge">YOUR NEXT OPPORTUNITY</span>
@@ -51,6 +69,8 @@
         </p>
     </section>
 
+
+    <!-- JOB SEARCH -->
 
     <section class="job-search-section">
 
@@ -70,26 +90,37 @@
                 placeholder="City or location"
                 value="{{ request.args.get('location', '') }}">
 
-            <button type="submit">Search Jobs</button>
+            <button type="submit">
+                Search Jobs
+            </button>
 
         </form>
 
     </section>
 
 
+    <!-- JOB RESULTS -->
+
     <section class="job-results">
 
         <div class="job-results-header">
+
             <div>
                 <h2>Available Opportunities</h2>
-                <p>Find your next career opportunity.</p>
+
+                <p>
+                    Find your next career opportunity.
+                </p>
             </div>
 
             <span class="job-count">
-                {{ jobs|length }} Jobs Found
+                {{ pagination.total }} Jobs Found
             </span>
+
         </div>
 
+
+        <!-- JOB LIST -->
 
         <div class="job-list">
 
@@ -105,18 +136,30 @@
 
                     <div class="job-card-heading">
                         <h2>{{ job.title }}</h2>
+
                         <h3>{{ job.company }}</h3>
                     </div>
 
                 </div>
 
+
                 <div class="job-meta">
 
-                    <span>📍 {{ job.location }}</span>
+                    <span>
+                        📍 {{ job.location }}
+                    </span>
 
-                    <span>💰 {{ job.salary or "Salary not specified" }}</span>
+                    <span>
+                        💰 {{ job.salary or "Salary not specified" }}
+                    </span>
+
+                    <span>
+                        📅 Posted:
+                        {{ job.created_at.strftime('%b %d, %Y') if job.created_at else 'Date unavailable' }}
+                    </span>
 
                 </div>
+
 
                 <div class="job-card-footer">
 
@@ -126,7 +169,9 @@
 
                     <a href="{{ url_for('job_details', job_id=job.id) }}"
                        class="view-details-btn">
+
                         View Details →
+
                     </a>
 
                 </div>
@@ -136,6 +181,7 @@
             {% else %}
 
             <div class="empty-jobs">
+
                 <h2>No Jobs Found</h2>
 
                 <p>
@@ -143,22 +189,78 @@
                     Try changing your search keywords or location.
                 </p>
 
-                <a href="{{ url_for('jobs') }}" class="register-btn">
+                <a href="{{ url_for('jobs') }}"
+                   class="register-btn">
+
                     View All Jobs
+
                 </a>
+
             </div>
 
             {% endfor %}
 
         </div>
 
+
+        <!-- PAGINATION -->
+
+        {% if pagination.pages > 1 %}
+
+        <div class="pagination">
+
+            {% if pagination.has_prev %}
+
+                <a href="{{ url_for('jobs',
+                                    page=pagination.prev_num,
+                                    keyword=request.args.get('keyword', ''),
+                                    location=request.args.get('location', '')) }}"
+                   class="pagination-btn">
+
+                    ← Previous
+
+                </a>
+
+            {% endif %}
+
+
+            <span class="pagination-info">
+
+                Page {{ pagination.page }}
+                of {{ pagination.pages }}
+
+            </span>
+
+
+            {% if pagination.has_next %}
+
+                <a href="{{ url_for('jobs',
+                                    page=pagination.next_num,
+                                    keyword=request.args.get('keyword', ''),
+                                    location=request.args.get('location', '')) }}"
+                   class="pagination-btn">
+
+                    Next →
+
+                </a>
+
+            {% endif %}
+
+        </div>
+
+        {% endif %}
+
     </section>
 
 </main>
 
 
+<!-- FOOTER -->
+
 <footer>
-    <p>© 2026 CareerConnect. Built for your next career move.</p>
+    <p>
+        © 2026 CareerConnect. Built for your next career move.
+    </p>
 </footer>
 
 </body>

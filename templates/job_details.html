@@ -4,82 +4,265 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>{{ job.title }} | CareerConnect</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <meta name="description"
+          content="Explore the {{ job.title }} opportunity at {{ job.company }} on CareerConnect.">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
 </head>
+
 <body>
 
-<header>
-    <nav class="navbar">
-        <a href="/" class="logo">CareerConnect.</a>
+    <!-- FLASH MESSAGES -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="flash-message {{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
 
-        <div class="nav-links">
-            <a href="/">Home</a>
+
+    <!-- NAVBAR -->
+    <header>
+        <nav class="navbar">
+
+            <a href="/" class="logo">CareerConnect<span>.</span></a>
+
+            <div class="nav-links">
+                <a href="/">Home</a>
+                <a href="{{ url_for('jobs') }}">Browse Jobs</a>
+
+                {% if current_user.is_authenticated %}
+                    <a href="{{ url_for('dashboard') }}">Dashboard</a>
+
+                    {% if current_user.is_admin %}
+                        <a href="{{ url_for('admin_dashboard') }}">Admin</a>
+                    {% endif %}
+                {% endif %}
+            </div>
+
+            <div class="nav-buttons">
+
+                {% if current_user.is_authenticated %}
+
+                    <span class="welcome-user">
+                        Hi, {{ current_user.name }}
+                    </span>
+
+                    <a href="{{ url_for('logout') }}" class="login-btn">
+                        Logout
+                    </a>
+
+                {% else %}
+
+                    <a href="{{ url_for('login') }}" class="login-btn">
+                        Login
+                    </a>
+
+                    <a href="{{ url_for('register') }}" class="register-btn">
+                        Get Started
+                    </a>
+
+                {% endif %}
+
+            </div>
+
+        </nav>
+    </header>
+
+
+    <!-- JOB DETAILS -->
+    <main class="job-details-page">
+
+        <div class="details-breadcrumb">
+
+            <a href="{{ url_for('home') }}">Home</a>
+
+            <span>/</span>
+
             <a href="{{ url_for('jobs') }}">Browse Jobs</a>
-            <a href="{{ url_for('dashboard') }}">Dashboard</a>
-            {% if current_user.is_admin %}
-                <a href="{{ url_for('admin_dashboard') }}">Admin</a>
-            {% endif %}
+
+            <span>/</span>
+
+            <span>{{ job.title }}</span>
+
         </div>
 
-        <div class="nav-buttons">
-            <span>Hi, {{ current_user.name }}</span>
-            <a href="{{ url_for('logout') }}" class="login-btn">Logout</a>
-        </div>
-    </nav>
-</header>
 
-<main class="job-details-page">
+        <section class="job-details-card">
 
-    <div class="details-breadcrumb">
-        <a href="{{ url_for('jobs') }}">Browse Jobs</a>
-        <span>/</span>
-        <span>{{ job.title }}</span>
-    </div>
+            <div class="details-company-icon">
+                {{ job.company[0]|upper }}
+            </div>
 
-    <section class="job-details-card">
+            <span class="hero-badge">
+                JOB OPPORTUNITY
+            </span>
 
-        <div class="details-company-icon">
-            {{ job.company[0]|upper }}
-        </div>
+            <h1>{{ job.title }}</h1>
 
-        <span class="hero-badge">JOB OPPORTUNITY</span>
+            <h2>{{ job.company }}</h2>
 
-        <h1>{{ job.title }}</h1>
-        <h2>{{ job.company }}</h2>
 
-        <div class="details-meta">
-            <span>📍 {{ job.location }}</span>
-            <span>💰 {{ job.salary or "Salary not specified" }}</span>
-            <span>💼 Full-time Opportunity</span>
-        </div>
+            <!-- JOB INFORMATION -->
+            <div class="details-meta">
 
-        <div class="details-divider"></div>
+                <span>
+                    📍 {{ job.location }}
+                </span>
 
-        <section class="description-section">
-            <h3>About This Opportunity</h3>
-            <p>{{ job.description }}</p>
+                <span>
+                    💰 {{ job.salary or "Salary not specified" }}
+                </span>
+
+                <span>
+                    💼 Full-time Opportunity
+                </span>
+
+                <span>
+                    📅 Posted:
+                    {{ job.created_at.strftime('%b %d, %Y') if job.created_at else 'Date unavailable' }}
+                </span>
+
+            </div>
+
+
+            <div class="details-divider"></div>
+
+
+            <!-- JOB DESCRIPTION -->
+            <section class="description-section">
+
+                <h3>About This Opportunity</h3>
+
+                <p>{{ job.description }}</p>
+
+            </section>
+
+
+            <div class="details-divider"></div>
+
+
+            <!-- ACTIONS -->
+            <div class="details-actions">
+
+                <a href="{{ url_for('jobs') }}"
+                   class="back-jobs-btn">
+
+                    ← Back to Jobs
+
+                </a>
+
+
+                {% if current_user.is_authenticated %}
+
+                    {% if has_applied %}
+
+                        <!-- ALREADY APPLIED STATE -->
+                        <div class="already-applied-box">
+
+                            <h3>✓ Already Applied</h3>
+
+                            <p>
+                                You have successfully applied for this job.
+                                You can track your application status from
+                                your dashboard.
+                            </p>
+
+                            <a href="{{ url_for('dashboard') }}"
+                               class="apply-now-btn">
+
+                                View My Applications →
+
+                            </a>
+
+                        </div>
+
+                    {% else %}
+
+                        <!-- APPLICATION FORM -->
+                        <form method="POST"
+                              action="{{ url_for('apply_job', job_id=job.id) }}"
+                              enctype="multipart/form-data"
+                              class="resume-upload-form">
+
+                            <label for="resume">
+                                Upload Your Resume (PDF)
+                            </label>
+
+                            <input
+                                type="file"
+                                id="resume"
+                                name="resume"
+                                accept=".pdf,application/pdf"
+                                required
+                            >
+
+                            <button type="submit"
+                                    class="apply-now-btn">
+
+                                Apply for This Job →
+
+                            </button>
+
+                        </form>
+
+                    {% endif %}
+
+                {% else %}
+
+                    <!-- VISITOR APPLICATION SECTION -->
+                    <div class="visitor-apply-box">
+
+                        <h3>Interested in this opportunity?</h3>
+
+                        <p>
+                            Create an account or log in to apply
+                            and upload your resume.
+                        </p>
+
+                        <div class="visitor-apply-actions">
+
+                            <a href="{{ url_for('login') }}"
+                               class="login-btn">
+
+                                Login to Apply
+
+                            </a>
+
+                            <a href="{{ url_for('register') }}"
+                               class="register-btn">
+
+                                Create Account
+
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+
         </section>
 
-        <div class="details-actions">
-            <a href="{{ url_for('jobs') }}" class="back-jobs-btn">
-                Back to Jobs
-            </a>
+    </main>
 
-            <form method="POST" action="{{ url_for('apply_job', job_id=job.id) }}">
-                <button type="submit" class="apply-now-btn">
-                    Apply for This Job →
-                </button>
-            </form>
-        </div>
 
-    </section>
-
-</main>
-
-<footer>
-    <p>© 2026 CareerConnect. Built for your next career move.</p>
-</footer>
+    <!-- FOOTER -->
+    <footer>
+        <p>
+            © 2026 CareerConnect.
+            Built for your next career move.
+        </p>
+    </footer>
 
 </body>
 </html>

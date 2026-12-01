@@ -16,3 +16,12 @@ venv/
 
 # VS Code
 .vscode/
+uploads/
+# Local database
+database/*.db
+
+# Uploaded candidate resumes
+uploads/
+
+# Environment secrets
+.env
