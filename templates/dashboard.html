@@ -1,0 +1,154 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Dashboard | CareerConnect</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<header>
+    <nav class="navbar">
+        <a href="/" class="logo">CareerConnect.</a>
+
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="{{ url_for('jobs') }}">Browse Jobs</a>
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            {% if current_user.is_admin %}
+                <a href="{{ url_for('admin_dashboard') }}">Admin</a>
+            {% endif %}
+        </div>
+
+        <div class="nav-buttons">
+            <span>Hi, {{ current_user.name }}</span>
+            <a href="{{ url_for('logout') }}" class="login-btn">Logout</a>
+        </div>
+    </nav>
+</header>
+
+<main class="dashboard-page">
+
+    <section class="dashboard-hero">
+        <div>
+            <span class="hero-badge">YOUR CAREER OVERVIEW</span>
+            <h1>Welcome back, <span>{{ current_user.name }}!</span></h1>
+            <p>Track your applications, monitor your progress and stay one step closer to your next opportunity.</p>
+        </div>
+
+        <a href="{{ url_for('jobs') }}" class="browse-jobs-btn">
+            Explore Jobs →
+        </a>
+    </section>
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <p class="flash-message">{{ message }}</p>
+        {% endfor %}
+    {% endwith %}
+
+    <section class="dashboard-stats">
+
+        <div class="stat-card total-stat">
+            <div class="stat-icon">📄</div>
+            <p>Total Applications</p>
+            <h2>{{ total_applications }}</h2>
+            <span>Your submitted applications</span>
+        </div>
+
+        <div class="stat-card shortlisted-stat">
+            <div class="stat-icon">✓</div>
+            <p>Shortlisted</p>
+            <h2>{{ shortlisted }}</h2>
+            <span>Applications shortlisted</span>
+        </div>
+
+        <div class="stat-card rejected-stat">
+            <div class="stat-icon">✕</div>
+            <p>Rejected</p>
+            <h2>{{ rejected }}</h2>
+            <span>Applications not selected</span>
+        </div>
+
+    </section>
+
+    <section class="application-section">
+
+        <div class="application-header">
+            <div>
+                <h2>My Applications</h2>
+                <p>Keep track of your job application journey.</p>
+            </div>
+
+            <span class="application-total">
+                {{ total_applications }} Applications
+            </span>
+        </div>
+
+        {% if applications %}
+
+        <div class="application-table-wrapper">
+            <table class="application-table">
+                <thead>
+                    <tr>
+                        <th>Job Position</th>
+                        <th>Company</th>
+                        <th>Status</th>
+                        <th>Applied Date</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for application in applications %}
+                    <tr>
+                        <td>
+                            <strong>{{ application.job.title }}</strong>
+                        </td>
+
+                        <td>{{ application.job.company }}</td>
+
+                        <td>
+                            <span class="status-badge
+                                {% if application.status == 'Shortlisted' %}
+                                    status-shortlisted
+                                {% elif application.status == 'Rejected' %}
+                                    status-rejected
+                                {% else %}
+                                    status-applied
+                                {% endif %}">
+                                {{ application.status }}
+                            </span>
+                        </td>
+
+                        <td>{{ application.applied_at.strftime('%d %b %Y') }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% else %}
+
+        <div class="dashboard-empty">
+            <div class="empty-icon">📋</div>
+            <h3>No Applications Yet</h3>
+            <p>Your career journey starts here. Explore available jobs and submit your first application.</p>
+            <a href="{{ url_for('jobs') }}" class="browse-jobs-btn">
+                Browse Jobs →
+            </a>
+        </div>
+
+        {% endif %}
+
+    </section>
+
+</main>
+
+<footer>
+    <p>© 2026 CareerConnect. Built for your next career move.</p>
+</footer>
+
+</body>
+</html>

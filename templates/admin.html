@@ -1,0 +1,173 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | CareerConnect</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<header>
+    <nav class="navbar">
+        <a href="/" class="logo">CareerConnect.</a>
+
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="{{ url_for('jobs') }}">Browse Jobs</a>
+            <a href="{{ url_for('admin_dashboard') }}">Admin Dashboard</a>
+        </div>
+
+        <div class="nav-buttons">
+            <span>Admin: {{ current_user.name }}</span>
+            <a href="{{ url_for('logout') }}" class="login-btn">Logout</a>
+        </div>
+    </nav>
+</header>
+
+<main class="admin-page">
+
+    <section class="admin-hero">
+        <div>
+            <span class="hero-badge">CAREERCONNECT MANAGEMENT</span>
+            <h1>Admin <span>Dashboard</span></h1>
+            <p>Manage job opportunities, review candidates and monitor applications.</p>
+        </div>
+
+        <a href="{{ url_for('add_job') }}" class="admin-add-btn">
+            + Publish New Job
+        </a>
+    </section>
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <p class="flash-message">{{ message }}</p>
+        {% endfor %}
+    {% endwith %}
+
+    <section class="admin-overview">
+        <div class="admin-stat-card">
+            <div class="admin-stat-icon">📋</div>
+            <p>Total Applications</p>
+            <h2>{{ applications|length }}</h2>
+            <span>Applications received</span>
+        </div>
+
+        <div class="admin-stat-card">
+            <div class="admin-stat-icon">👥</div>
+            <p>Unique Candidates</p>
+            <h2>{{ applications|map(attribute='user_id')|unique|list|length }}</h2>
+            <span>Candidates who applied</span>
+        </div>
+
+        <div class="admin-stat-card">
+            <div class="admin-stat-icon">✓</div>
+            <p>Shortlisted</p>
+            <h2>{{ applications|selectattr('status', 'equalto', 'Shortlisted')|list|length }}</h2>
+            <span>Selected for next stage</span>
+        </div>
+    </section>
+
+    <section class="admin-applications">
+
+        <div class="admin-section-header">
+            <div>
+                <h2>Candidate Applications</h2>
+                <p>Review and manage submitted applications.</p>
+            </div>
+
+            <span class="admin-count">
+                {{ applications|length }} Records
+            </span>
+        </div>
+
+        {% if applications %}
+
+        <div class="admin-table-wrapper">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Candidate</th>
+                        <th>Job Position</th>
+                        <th>Company</th>
+                        <th>Current Status</th>
+                        <th>Update Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for application in applications %}
+                    <tr>
+                        <td>
+                            <strong>{{ application.applicant.name }}</strong>
+                        </td>
+
+                        <td>{{ application.job.title }}</td>
+
+                        <td>{{ application.job.company }}</td>
+
+                        <td>
+                            <span class="status-badge
+                                {% if application.status == 'Shortlisted' %}
+                                    status-shortlisted
+                                {% elif application.status == 'Rejected' %}
+                                    status-rejected
+                                {% else %}
+                                    status-applied
+                                {% endif %}">
+                                {{ application.status }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <form class="admin-update-form"
+                                  method="POST"
+                                  action="{{ url_for('update_application', application_id=application.id) }}">
+
+                                <select name="status">
+                                    <option value="Applied"
+                                        {% if application.status == "Applied" %}selected{% endif %}>
+                                        Applied
+                                    </option>
+
+                                    <option value="Shortlisted"
+                                        {% if application.status == "Shortlisted" %}selected{% endif %}>
+                                        Shortlisted
+                                    </option>
+
+                                    <option value="Rejected"
+                                        {% if application.status == "Rejected" %}selected{% endif %}>
+                                        Rejected
+                                    </option>
+                                </select>
+
+                                <button type="submit">Update</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% else %}
+
+        <div class="admin-empty">
+            <div>📋</div>
+            <h3>No Applications Yet</h3>
+            <p>Candidate applications will appear here when users apply for jobs.</p>
+        </div>
+
+        {% endif %}
+
+    </section>
+
+</main>
+
+<footer>
+    <p>© 2026 CareerConnect. Admin Management Portal.</p>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,126 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Publish a Job | CareerConnect</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<header>
+    <nav class="navbar">
+        <a href="/" class="logo">CareerConnect.</a>
+
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="{{ url_for('jobs') }}">Browse Jobs</a>
+            <a href="{{ url_for('admin_dashboard') }}">Admin Dashboard</a>
+        </div>
+
+        <div class="nav-buttons">
+            <span>Admin: {{ current_user.name }}</span>
+            <a href="{{ url_for('logout') }}" class="login-btn">Logout</a>
+        </div>
+    </nav>
+</header>
+
+<main class="add-job-page">
+
+    <div class="add-job-breadcrumb">
+        <a href="{{ url_for('admin_dashboard') }}">Admin Dashboard</a>
+        <span>/</span>
+        <span>Publish New Job</span>
+    </div>
+
+    <section class="add-job-header">
+        <span class="hero-badge">EMPLOYER WORKSPACE</span>
+        <h1>Post Your Next <span>Great Opportunity.</span></h1>
+        <p>Share an exciting opportunity and connect with talented professionals.</p>
+    </section>
+
+    <section class="add-job-card">
+
+        <div class="form-heading">
+            <div>
+                <h2>Job Information</h2>
+                <p>Provide the details candidates need to know.</p>
+            </div>
+            <span class="required-note">* Required fields</span>
+        </div>
+
+        <form method="POST" class="job-publish-form">
+
+            <div class="form-field">
+                <label for="title">Job Title <span>*</span></label>
+                <input
+                    type="text"
+                    id="title"
+                    name="title"
+                    placeholder="e.g. Python Developer"
+                    required>
+            </div>
+
+            <div class="form-field">
+                <label for="company">Company Name <span>*</span></label>
+                <input
+                    type="text"
+                    id="company"
+                    name="company"
+                    placeholder="e.g. Tech Solutions"
+                    required>
+            </div>
+
+            <div class="form-field">
+                <label for="location">Job Location <span>*</span></label>
+                <input
+                    type="text"
+                    id="location"
+                    name="location"
+                    placeholder="e.g. Hyderabad, Remote"
+                    required>
+            </div>
+
+            <div class="form-field">
+                <label for="salary">Salary Range</label>
+                <input
+                    type="text"
+                    id="salary"
+                    name="salary"
+                    placeholder="e.g. 3-5 LPA">
+            </div>
+
+            <div class="form-field full-width">
+                <label for="description">Job Description <span>*</span></label>
+                <textarea
+                    id="description"
+                    name="description"
+                    rows="7"
+                    placeholder="Describe the responsibilities, required skills, qualifications and experience..."
+                    required></textarea>
+                <small>Write a clear description to help candidates understand this opportunity.</small>
+            </div>
+
+            <div class="publish-actions">
+                <a href="{{ url_for('admin_dashboard') }}" class="cancel-job-btn">
+                    Cancel
+                </a>
+
+                <button type="submit" class="publish-job-btn">
+                    Publish Job →
+                </button>
+            </div>
+
+        </form>
+
+    </section>
+
+</main>
+
+<footer>
+    <p>© 2026 CareerConnect. Built for your next career move.</p>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,197 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>CareerConnect | Build Your Career</title>
+
+    <meta name="description"
+          content="Discover exciting job opportunities, apply with ease and track your career journey with CareerConnect.">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<header>
+    <nav class="navbar">
+        <a href="/" class="logo">CareerConnect.</a>
+
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="{{ url_for('jobs') }}">Find Jobs</a>
+            <a href="#about">About Us</a>
+
+            {% if current_user.is_authenticated %}
+                <a href="{{ url_for('dashboard') }}">Dashboard</a>
+
+                {% if current_user.is_admin %}
+                    <a href="{{ url_for('admin_dashboard') }}">Admin</a>
+                {% endif %}
+            {% endif %}
+        </div>
+
+        <div class="nav-buttons">
+            {% if current_user.is_authenticated %}
+                <span>Hi, {{ current_user.name }}</span>
+                <a href="{{ url_for('logout') }}" class="login-btn">
+                    Logout
+                </a>
+            {% else %}
+                <a href="{{ url_for('login') }}" class="login-btn">
+                    Login
+                </a>
+
+                <a href="{{ url_for('register') }}" class="register-btn">
+                    Get Started
+                </a>
+            {% endif %}
+        </div>
+    </nav>
+</header>
+
+
+<main>
+
+    <!-- HERO SECTION -->
+    <section class="hero">
+
+        <span class="hero-badge">
+            YOUR NEXT CAREER MOVE STARTS HERE
+        </span>
+
+        <h1>
+            Find the Job That
+            <span>Moves You Forward.</span>
+        </h1>
+
+        <p>
+            Discover opportunities, connect with employers
+            and turn your career ambitions into reality.
+        </p>
+
+        <form class="search-box"
+              action="{{ url_for('jobs') }}"
+              method="GET">
+
+            <input
+                type="text"
+                name="keyword"
+                placeholder="Job title, skills or keyword">
+
+            <input
+                type="text"
+                name="location"
+                placeholder="City or location">
+
+            <button type="submit">
+                Search Jobs
+            </button>
+
+        </form>
+
+        <p class="popular">
+            Popular searches:
+
+            <a href="{{ url_for('jobs', keyword='Python Developer') }}">
+                Python Developer
+            </a>
+
+            <a href="{{ url_for('jobs', keyword='Web Developer') }}">
+                Web Developer
+            </a>
+
+            <a href="{{ url_for('jobs', keyword='Software Engineer') }}">
+                Software Engineer
+            </a>
+        </p>
+
+    </section>
+
+
+    <!-- FEATURES SECTION -->
+    <section class="features" id="about">
+
+        <p class="section-label">WHY CAREERCONNECT</p>
+
+        <h2>Your Career. Your Next Opportunity.</h2>
+
+        <p class="section-description">
+            Everything you need to discover opportunities
+            and manage your job search in one place.
+        </p>
+
+        <div class="feature-container">
+
+            <div class="feature-card">
+                <h3>Discover Opportunities</h3>
+
+                <p>
+                    Explore job openings across different
+                    companies and locations.
+                </p>
+            </div>
+
+            <div class="feature-card">
+                <h3>Apply with Ease</h3>
+
+                <p>
+                    Submit applications through a simple
+                    and convenient process.
+                </p>
+            </div>
+
+            <div class="feature-card">
+                <h3>Track Your Progress</h3>
+
+                <p>
+                    Keep track of your applications and
+                    monitor their latest status.
+                </p>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- CAREER JOURNEY SECTION -->
+    <section class="jobs">
+
+        <p class="section-label">TAKE THE NEXT STEP</p>
+
+        <h2>Your Dream Career Is Within Reach.</h2>
+
+        <p>
+            Find opportunities, apply for positions
+            and stay updated on your application journey.
+        </p>
+
+        {% if current_user.is_authenticated %}
+
+            <a href="{{ url_for('jobs') }}" class="register-btn">
+                Browse Available Jobs
+            </a>
+
+        {% else %}
+
+            <a href="{{ url_for('register') }}" class="register-btn">
+                Create Your Free Account
+            </a>
+
+        {% endif %}
+
+    </section>
+
+</main>
+
+
+<footer>
+    <p>© 2026 CareerConnect. Built for your next career move.</p>
+</footer>
+
+</body>
+</html>

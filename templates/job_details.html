@@ -1,0 +1,85 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ job.title }} | CareerConnect</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<header>
+    <nav class="navbar">
+        <a href="/" class="logo">CareerConnect.</a>
+
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="{{ url_for('jobs') }}">Browse Jobs</a>
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            {% if current_user.is_admin %}
+                <a href="{{ url_for('admin_dashboard') }}">Admin</a>
+            {% endif %}
+        </div>
+
+        <div class="nav-buttons">
+            <span>Hi, {{ current_user.name }}</span>
+            <a href="{{ url_for('logout') }}" class="login-btn">Logout</a>
+        </div>
+    </nav>
+</header>
+
+<main class="job-details-page">
+
+    <div class="details-breadcrumb">
+        <a href="{{ url_for('jobs') }}">Browse Jobs</a>
+        <span>/</span>
+        <span>{{ job.title }}</span>
+    </div>
+
+    <section class="job-details-card">
+
+        <div class="details-company-icon">
+            {{ job.company[0]|upper }}
+        </div>
+
+        <span class="hero-badge">JOB OPPORTUNITY</span>
+
+        <h1>{{ job.title }}</h1>
+        <h2>{{ job.company }}</h2>
+
+        <div class="details-meta">
+            <span>📍 {{ job.location }}</span>
+            <span>💰 {{ job.salary or "Salary not specified" }}</span>
+            <span>💼 Full-time Opportunity</span>
+        </div>
+
+        <div class="details-divider"></div>
+
+        <section class="description-section">
+            <h3>About This Opportunity</h3>
+            <p>{{ job.description }}</p>
+        </section>
+
+        <div class="details-actions">
+            <a href="{{ url_for('jobs') }}" class="back-jobs-btn">
+                Back to Jobs
+            </a>
+
+            <form method="POST" action="{{ url_for('apply_job', job_id=job.id) }}">
+                <button type="submit" class="apply-now-btn">
+                    Apply for This Job →
+                </button>
+            </form>
+        </div>
+
+    </section>
+
+</main>
+
+<footer>
+    <p>© 2026 CareerConnect. Built for your next career move.</p>
+</footer>
+
+</body>
+</html>

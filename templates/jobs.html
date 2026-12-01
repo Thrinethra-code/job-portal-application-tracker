@@ -1,0 +1,165 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Explore Jobs | CareerConnect</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<header>
+    <nav class="navbar">
+        <a href="/" class="logo">CareerConnect.</a>
+
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="{{ url_for('jobs') }}">Browse Jobs</a>
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+
+            {% if current_user.is_admin %}
+                <a href="{{ url_for('admin_dashboard') }}">Admin</a>
+            {% endif %}
+        </div>
+
+        <div class="nav-buttons">
+            <span>Hi, {{ current_user.name }}</span>
+            <a href="{{ url_for('logout') }}" class="login-btn">Logout</a>
+        </div>
+    </nav>
+</header>
+
+
+<main class="jobs-page">
+
+    <section class="jobs-hero">
+        <span class="hero-badge">YOUR NEXT OPPORTUNITY</span>
+
+        <h1>
+            Explore Jobs That
+            <span>Match Your Ambition.</span>
+        </h1>
+
+        <p>
+            Discover exciting opportunities and take
+            the next step in your professional journey.
+        </p>
+    </section>
+
+
+    <section class="job-search-section">
+
+        <form method="GET"
+              action="{{ url_for('jobs') }}"
+              class="search-box">
+
+            <input
+                type="text"
+                name="keyword"
+                placeholder="Job title, skills or keyword"
+                value="{{ request.args.get('keyword', '') }}">
+
+            <input
+                type="text"
+                name="location"
+                placeholder="City or location"
+                value="{{ request.args.get('location', '') }}">
+
+            <button type="submit">Search Jobs</button>
+
+        </form>
+
+    </section>
+
+
+    <section class="job-results">
+
+        <div class="job-results-header">
+            <div>
+                <h2>Available Opportunities</h2>
+                <p>Find your next career opportunity.</p>
+            </div>
+
+            <span class="job-count">
+                {{ jobs|length }} Jobs Found
+            </span>
+        </div>
+
+
+        <div class="job-list">
+
+            {% for job in jobs %}
+
+            <article class="job-card">
+
+                <div class="job-card-top">
+
+                    <div class="company-icon">
+                        {{ job.company[0]|upper }}
+                    </div>
+
+                    <div class="job-card-heading">
+                        <h2>{{ job.title }}</h2>
+                        <h3>{{ job.company }}</h3>
+                    </div>
+
+                </div>
+
+                <div class="job-meta">
+
+                    <span>📍 {{ job.location }}</span>
+
+                    <span>💰 {{ job.salary or "Salary not specified" }}</span>
+
+                </div>
+
+                <div class="job-card-footer">
+
+                    <span class="job-type-label">
+                        Full-time Opportunity
+                    </span>
+
+                    <a href="{{ url_for('job_details', job_id=job.id) }}"
+                       class="view-details-btn">
+                        View Details →
+                    </a>
+
+                </div>
+
+            </article>
+
+            {% else %}
+
+            <div class="empty-jobs">
+                <h2>No Jobs Found</h2>
+
+                <p>
+                    We couldn't find matching opportunities.
+                    Try changing your search keywords or location.
+                </p>
+
+                <a href="{{ url_for('jobs') }}" class="register-btn">
+                    View All Jobs
+                </a>
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+</main>
+
+
+<footer>
+    <p>© 2026 CareerConnect. Built for your next career move.</p>
+</footer>
+
+</body>
+</html>
