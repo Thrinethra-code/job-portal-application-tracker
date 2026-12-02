@@ -1,6 +1,8 @@
 
 import os
+
 from pathlib import Path
+
 from uuid import uuid4
 
 from flask import (
@@ -54,11 +56,18 @@ database_url = os.environ.get("DATABASE_URL")
 
 if database_url:
 
-    # Support PostgreSQL connection URLs
+    # Explicitly use psycopg2 for PostgreSQL
     if database_url.startswith("postgres://"):
         database_url = database_url.replace(
             "postgres://",
+            "postgresql+psycopg2://",
+            1
+        )
+
+    elif database_url.startswith("postgresql://"):
+        database_url = database_url.replace(
             "postgresql://",
+            "postgresql+psycopg2://",
             1
         )
 
@@ -73,7 +82,6 @@ app.config["SQLALCHEMY_DATABASE_URI"] = database_url
 
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
-# Check database connections before reusing them
 app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {
     "pool_pre_ping": True
 }
@@ -124,6 +132,7 @@ db.init_app(app)
 # =================================
 
 def allowed_file(filename):
+
     return (
         bool(filename)
         and "." in filename
@@ -169,6 +178,7 @@ def load_user(user_id):
 
 @app.route("/")
 def home():
+
     return render_template("index.html")
 
 
@@ -643,6 +653,7 @@ def download_resume(application_id):
 # =================================
 
 with app.app_context():
+
     db.create_all()
 
     # Add sample jobs if the database is empty
