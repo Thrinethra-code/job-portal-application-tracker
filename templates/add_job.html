@@ -51,6 +51,7 @@
         </div>
 
         <form method="POST" class="job-publish-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
             <div class="form-field">
                 <label for="title">Job Title <span>*</span></label>

@@ -45,6 +45,7 @@
         {% endwith %}
 
         <form method="POST" class="edit-job-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
             <div class="edit-job-field">
                 <label for="title">Job Title *</label>

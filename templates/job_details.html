@@ -191,6 +191,7 @@
                               action="{{ url_for('apply_job', job_id=job.id) }}"
                               enctype="multipart/form-data"
                               class="resume-upload-form">
+                              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
                             <label for="resume">
                                 Upload Your Resume (PDF)

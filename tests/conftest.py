@@ -23,7 +23,7 @@ os.environ["DATABASE_URL"] = (
 # IMPORT APPLICATION
 # =================================
 
-from app import app
+from app import app, limiter
 from models import db
 
 
@@ -35,12 +35,20 @@ from models import db
 def client():
 
     app.config.update(
-        TESTING=True
+        TESTING=True,
+        WTF_CSRF_ENABLED=False,
+        RATELIMIT_ENABLED=False
     )
+
+    limiter.enabled = False
 
     # Create a clean test database before each test
 
     with app.app_context():
+
+        db.drop_all()
+
+        db.create_all()
 
         db.drop_all()
 

@@ -1,7 +1,7 @@
 
 import pytest
 
-from app import app
+from app import app, limiter
 from models import db, User
 
 
@@ -9,12 +9,19 @@ from models import db, User
 def client():
 
     app.config.update(
-        TESTING=True
+        TESTING=True,
+        WTF_CSRF_ENABLED=False,
+        RATELIMIT_ENABLED=False
     )
+
+    limiter.enabled = False
+
+    # Create a clean test database before each test
 
     with app.app_context():
 
         db.drop_all()
+
         db.create_all()
 
     with app.test_client() as client:
