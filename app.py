@@ -45,14 +45,44 @@ if not secret_key:
 
 app.config["SECRET_KEY"] = secret_key
 
-app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get(
-    "DATABASE_URL",
-    f"sqlite:///{(Path(app.root_path) / 'database' / 'job_portal.db').as_posix()}"
-)
+
+# =================================
+# DATABASE CONFIGURATION
+# =================================
+
+database_url = os.environ.get("DATABASE_URL")
+
+if database_url:
+
+    # Support PostgreSQL connection URLs
+    if database_url.startswith("postgres://"):
+        database_url = database_url.replace(
+            "postgres://",
+            "postgresql://",
+            1
+        )
+
+else:
+
+    # Use local SQLite database during development
+    database_url = (
+        f"sqlite:///{(Path(app.root_path) / 'database' / 'job_portal.db').as_posix()}"
+    )
+
+app.config["SQLALCHEMY_DATABASE_URI"] = database_url
 
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
-# Session security
+# Check database connections before reusing them
+app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {
+    "pool_pre_ping": True
+}
+
+
+# =================================
+# SESSION SECURITY
+# =================================
+
 is_production = os.environ.get("APP_ENV", "development").lower() == "production"
 
 app.config["SESSION_COOKIE_HTTPONLY"] = True
@@ -63,7 +93,11 @@ app.config["REMEMBER_COOKIE_HTTPONLY"] = True
 app.config["REMEMBER_COOKIE_SECURE"] = is_production
 app.config["REMEMBER_COOKIE_SAMESITE"] = "Lax"
 
-# Database directory
+
+# =================================
+# DATABASE DIRECTORY
+# =================================
+
 (Path(app.root_path) / "database").mkdir(
     parents=True,
     exist_ok=True
